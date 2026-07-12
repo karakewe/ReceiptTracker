@@ -22,7 +22,7 @@ else:
 
 if imagen_archivo is not None:
     imagen = Image.open(imagen_archivo)
-    st.image(imagen, caption="Ticket cargado", use_container_width=True)
+    st.image(imagen, caption="Ticket cargado", width="stretch")
 
     with st.spinner("Leyendo el ticket..."):
         texto = extraer_texto(imagen)

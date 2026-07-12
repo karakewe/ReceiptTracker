@@ -1,3 +1,4 @@
+import io
 import re
 
 import pytesseract
@@ -18,7 +19,11 @@ IGNORE_KEYWORDS = [
 
 
 def extraer_texto(imagen: Image.Image, lang: str = "spa") -> str:
-    return pytesseract.image_to_string(imagen, lang=lang)
+    buffer = io.BytesIO()
+    imagen.convert("RGB").save(buffer, format="PNG")
+    buffer.seek(0)
+    imagen_normalizada = Image.open(buffer)
+    return pytesseract.image_to_string(imagen_normalizada, lang=lang)
 
 
 def detectar_fecha(texto: str):

@@ -26,7 +26,7 @@ with tab_ticket:
                 "descripcion": "Descripción",
                 "monto": st.column_config.NumberColumn("Monto", format="$%.2f"),
             },
-            use_container_width=True,
+            width="stretch",
             key="editor_ticket",
         )
 
