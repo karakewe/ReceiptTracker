@@ -21,9 +21,12 @@ IGNORE_KEYWORDS = [
     "gesamt", "summe", "zwischensumme", "mwst", "ust", "rückgeld", "bar",
     "girocard", "trinkgeld", "danke", "datum", "uhrzeit", "kasse", "bediener",
     "beleg", "steuer", "netto", "brutto",
+    # English
+    "subtotal", "tax", "change", "cash", "card", "tip", "thank you",
+    "receipt", "date", "time", "register", "cashier", "balance due",
 ]
 
-DEFAULT_LANG = "deu+spa"
+DEFAULT_LANG = "deu+spa+eng"
 
 
 def extraer_texto(imagen: Image.Image, lang: str = DEFAULT_LANG) -> str:
@@ -31,7 +34,7 @@ def extraer_texto(imagen: Image.Image, lang: str = DEFAULT_LANG) -> str:
     imagen.convert("RGB").save(buffer, format="PNG")
     buffer.seek(0)
     imagen_normalizada = Image.open(buffer)
-    return pytesseract.image_to_string(imagen_normalizada, lang=lang)
+    return pytesseract.image_to_string(imagen_normalizada, lang=lang, config="--psm 6")
 
 
 def extraer_texto_pdf(pdf_bytes: bytes, lang: str = DEFAULT_LANG) -> str:
