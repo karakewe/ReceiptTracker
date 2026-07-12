@@ -1,6 +1,7 @@
 import io
 import re
 
+import fitz  # PyMuPDF
 import pytesseract
 from PIL import Image
 from dateutil import parser as dateparser
@@ -24,6 +25,25 @@ def extraer_texto(imagen: Image.Image, lang: str = "spa") -> str:
     buffer.seek(0)
     imagen_normalizada = Image.open(buffer)
     return pytesseract.image_to_string(imagen_normalizada, lang=lang)
+
+
+def extraer_texto_pdf(pdf_bytes: bytes, lang: str = "spa") -> str:
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    texto_paginas = []
+    for pagina in doc:
+        texto_pagina = pagina.get_text().strip()
+        if not texto_pagina:
+            pix = pagina.get_pixmap(dpi=300)
+            imagen_pagina = Image.open(io.BytesIO(pix.tobytes("png")))
+            texto_pagina = extraer_texto(imagen_pagina, lang=lang)
+        texto_paginas.append(texto_pagina)
+    return "\n".join(texto_paginas)
+
+
+def renderizar_primera_pagina_pdf(pdf_bytes: bytes) -> Image.Image:
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    pix = doc[0].get_pixmap(dpi=200)
+    return Image.open(io.BytesIO(pix.tobytes("png")))
 
 
 def detectar_fecha(texto: str):

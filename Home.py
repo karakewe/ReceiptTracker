@@ -4,30 +4,43 @@ import streamlit as st
 from PIL import Image
 
 from db import inicializar_esquema
-from ocr import detectar_fecha, detectar_items, extraer_texto
+from ocr import (
+    detectar_fecha,
+    detectar_items,
+    extraer_texto,
+    extraer_texto_pdf,
+    renderizar_primera_pagina_pdf,
+)
 
 st.set_page_config(page_title="Identificador de Ticket", page_icon=":material/receipt_long:")
 
 inicializar_esquema()
 
 st.title("Identificador de Ticket")
-st.write("Sube o toma una foto de tu ticket para extraer la fecha y los elementos comprados.")
+st.write("Sube o toma una foto de tu ticket (o sube un PDF) para extraer la fecha y los elementos comprados.")
 
-origen_imagen = st.radio("¿Cómo quieres ingresar el ticket?", ["Tomar foto", "Subir imagen"], horizontal=True)
+origen_imagen = st.radio("¿Cómo quieres ingresar el ticket?", ["Tomar foto", "Subir archivo"], horizontal=True)
 
 if origen_imagen == "Tomar foto":
-    imagen_archivo = st.camera_input("Toma una foto del ticket")
+    archivo_subido = st.camera_input("Toma una foto del ticket")
 else:
-    imagen_archivo = st.file_uploader("Sube una imagen del ticket", type=["png", "jpg", "jpeg"])
+    archivo_subido = st.file_uploader("Sube una imagen o un PDF del ticket", type=["png", "jpg", "jpeg", "pdf"])
 
-if imagen_archivo is not None:
-    imagen = Image.open(imagen_archivo)
-    st.image(imagen, caption="Ticket cargado", width="stretch")
+if archivo_subido is not None:
+    es_pdf = archivo_subido.type == "application/pdf" or archivo_subido.name.lower().endswith(".pdf")
 
     with st.spinner("Leyendo el ticket..."):
-        texto = extraer_texto(imagen)
+        if es_pdf:
+            pdf_bytes = archivo_subido.getvalue()
+            texto = extraer_texto_pdf(pdf_bytes)
+            imagen_previa = renderizar_primera_pagina_pdf(pdf_bytes)
+        else:
+            imagen_previa = Image.open(archivo_subido)
+            texto = extraer_texto(imagen_previa)
         fecha_detectada = detectar_fecha(texto)
         items_detectados = detectar_items(texto)
+
+    st.image(imagen_previa, caption="Ticket cargado", width="stretch")
 
     st.subheader("Fecha del ticket")
     if fecha_detectada:
