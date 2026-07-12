@@ -14,12 +14,19 @@ DATE_PATTERNS = [
 PRICE_RE = re.compile(r"\$?\s?(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$")
 
 IGNORE_KEYWORDS = [
+    # Español
     "total", "subtotal", "iva", "cambio", "efectivo", "tarjeta", "propina",
     "gracias", "ticket", "fecha", "hora", "caja", "atendido", "folio", "rfc",
+    # Deutsch
+    "gesamt", "summe", "zwischensumme", "mwst", "ust", "rückgeld", "bar",
+    "girocard", "trinkgeld", "danke", "datum", "uhrzeit", "kasse", "bediener",
+    "beleg", "steuer", "netto", "brutto",
 ]
 
+DEFAULT_LANG = "deu+spa"
 
-def extraer_texto(imagen: Image.Image, lang: str = "spa") -> str:
+
+def extraer_texto(imagen: Image.Image, lang: str = DEFAULT_LANG) -> str:
     buffer = io.BytesIO()
     imagen.convert("RGB").save(buffer, format="PNG")
     buffer.seek(0)
@@ -27,7 +34,7 @@ def extraer_texto(imagen: Image.Image, lang: str = "spa") -> str:
     return pytesseract.image_to_string(imagen_normalizada, lang=lang)
 
 
-def extraer_texto_pdf(pdf_bytes: bytes, lang: str = "spa") -> str:
+def extraer_texto_pdf(pdf_bytes: bytes, lang: str = DEFAULT_LANG) -> str:
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     texto_paginas = []
     for pagina in doc:
